@@ -37,6 +37,26 @@ h1, h2, h3 {
   font-family: var(--font-playfair, Georgia, serif);
 }
 
+/* Formula rendering in markdown / analysis cards */
+.math-markdown p {
+  margin: 0 0 0.45rem;
+}
+.math-markdown p:last-child {
+  margin-bottom: 0;
+}
+.math-markdown .katex {
+  font-size: 1.08em;
+}
+.math-markdown .katex-display {
+  margin: 0.6rem 0;
+  overflow-x: auto;
+  overflow-y: hidden;
+}
+.hs-markdown .katex-display {
+  overflow-x: auto;
+  overflow-y: hidden;
+}
+
 /* Academic prose overrides */
 .prose-academic {
   font-family: var(--font-body, Georgia, serif);

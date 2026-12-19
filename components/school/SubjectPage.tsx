@@ -9,6 +9,7 @@ import ImageViewer from "@/components/ui/ImageViewer";
 import remarkMath from "remark-math";
 import rehypeKatex from "rehype-katex";
 import type { HSAnalysisResult } from "@/lib/claude";
+import MathMarkdown from "@/components/ui/MathMarkdown";
 import { compressImage } from "@/lib/image-compress";
 
 type Tab = "knowledge" | "analyze" | "history";
@@ -92,24 +93,23 @@ function LevelBadge({ level }: { level: string }) {
   );
 }
 
-function AnalysisCard({ analysis, subjectColor }: { analysis: HSAnalysisResult; subjectColor: string }) {
+function AnalysisCard({ analysis, subjectColor, enableMath = true }: { analysis: HSAnalysisResult; subjectColor: string; enableMath?: boolean }) {
   return (
     <div className="space-y-5">
       <div className="border-l-2 pl-4 py-1" style={{ borderColor: subjectColor }}>
         <p className="text-[11px] text-[#9a9590] uppercase tracking-wide mb-1">题目概述</p>
-        <p className="text-[15px] text-[#1c1a16] font-medium">{analysis.questionSummary}</p>
-        <div className="flex items-center gap-3 mt-1">
-          <p className="text-[12px] text-[#5a5550]">章节：{analysis.chapter}</p>
-          {analysis.correctAnswer && (
-            <span className="text-[12px] font-bold px-2 py-0.5 border" style={{ color: subjectColor, borderColor: subjectColor }}>
-              正确答案：{analysis.correctAnswer}
-            </span>
-          )}
-        </div>
+        <MathMarkdown content={analysis.questionSummary} enableMath={enableMath} className="text-[15px] text-[#1c1a16] font-medium" />
+        <p className="text-[12px] text-[#5a5550] mt-1">章节：{analysis.chapter}</p>
+        {analysis.correctAnswer && (
+          <div className="mt-3 px-3 py-2 border" style={{ color: subjectColor, borderColor: subjectColor }}>
+            <p className="text-[10px] uppercase tracking-wide mb-1 opacity-80">正确答案</p>
+            <MathMarkdown content={analysis.correctAnswer} enableMath={enableMath} className="text-[13px] font-bold leading-relaxed" />
+          </div>
+        )}
         {analysis.answerExplanation && (
           <div className="mt-3 p-3 bg-[#f5f2eb] border border-[#e4e0d8]">
             <p className="text-[10px] text-[#9a9590] uppercase tracking-wide mb-1">答案解析</p>
-            <p className="text-[13px] text-[#1c1a16] leading-relaxed">{analysis.answerExplanation}</p>
+            <MathMarkdown content={analysis.answerExplanation} enableMath={enableMath} className="text-[13px] text-[#1c1a16] leading-relaxed" />
           </div>
         )}
       </div>
@@ -120,16 +120,18 @@ function AnalysisCard({ analysis, subjectColor }: { analysis: HSAnalysisResult; 
             <div key={i} className="border border-[#d8d4ca] p-3 bg-white">
               <div className="flex items-center gap-2 mb-1">
                 <LevelBadge level={kp.level} />
-                <span className="text-[13px] font-semibold text-[#1c1a16]">{kp.name}</span>
+                <MathMarkdown content={kp.name} enableMath={enableMath} className="text-[13px] font-semibold text-[#1c1a16]" />
               </div>
-              <p className="text-[12px] text-[#5a5550]">{kp.weakness}</p>
+              <MathMarkdown content={kp.weakness} enableMath={enableMath} className="text-[12px] text-[#5a5550]" />
             </div>
           ))}
         </div>
       </div>
       <div>
         <p className="text-[11px] text-[#9a9590] uppercase tracking-wide mb-2">根因分析</p>
-        <p className="text-[13px] text-[#1c1a16] leading-relaxed bg-[#f5f2eb] px-4 py-3 border border-[#e4e0d8]">{analysis.rootCause}</p>
+        <div className="bg-[#f5f2eb] px-4 py-3 border border-[#e4e0d8]">
+          <MathMarkdown content={analysis.rootCause} enableMath={enableMath} className="text-[13px] text-[#1c1a16] leading-relaxed" />
+        </div>
       </div>
       <div>
         <p className="text-[11px] text-[#9a9590] uppercase tracking-wide mb-2">相关原理</p>
@@ -137,7 +139,7 @@ function AnalysisCard({ analysis, subjectColor }: { analysis: HSAnalysisResult; 
           {analysis.principles.map((p, i) => (
             <li key={i} className="flex gap-3 text-[13px] text-[#1c1a16]">
               <span className="flex-shrink-0 w-5 h-5 text-[11px] flex items-center justify-center border font-bold" style={{ borderColor: subjectColor, color: subjectColor }}>{i + 1}</span>
-              <span className="leading-relaxed">{p}</span>
+              <MathMarkdown content={p} enableMath={enableMath} className="leading-relaxed min-w-0" />
             </li>
           ))}
         </ol>
@@ -148,14 +150,14 @@ function AnalysisCard({ analysis, subjectColor }: { analysis: HSAnalysisResult; 
           {analysis.conclusions.map((c, i) => (
             <li key={i} className="flex gap-2 text-[13px] text-[#1c1a16]">
               <span className="flex-shrink-0 mt-1 w-1.5 h-1.5 rounded-full" style={{ backgroundColor: subjectColor }} />
-              <span className="leading-relaxed">{c}</span>
+              <MathMarkdown content={c} enableMath={enableMath} className="leading-relaxed min-w-0" />
             </li>
           ))}
         </ul>
       </div>
       <div className="border px-4 py-3" style={{ borderColor: subjectColor, borderLeftWidth: 3 }}>
         <p className="text-[11px] text-[#9a9590] uppercase tracking-wide mb-1">学习建议</p>
-        <p className="text-[13px] text-[#1c1a16] leading-relaxed">{analysis.studyPlan}</p>
+        <MathMarkdown content={analysis.studyPlan} enableMath={enableMath} className="text-[13px] text-[#1c1a16] leading-relaxed" />
       </div>
     </div>
   );
@@ -478,7 +480,7 @@ export default function SchoolSubjectPage({
             <div>
               <div className="border-t border-[#e4e0d8] pt-5">
                 <p className="text-[11px] uppercase tracking-wide mb-4" style={{ color, fontFamily: "var(--font-playfair, Georgia, serif)" }}>诊断结果</p>
-                <AnalysisCard analysis={analysisResult} subjectColor={color} />
+                <AnalysisCard analysis={analysisResult} subjectColor={color} enableMath={enableMath} />
               </div>
             </div>
           )}
@@ -525,7 +527,7 @@ export default function SchoolSubjectPage({
                           <ImageViewer src={item.imageUrl} alt="原题" className="max-h-64 object-contain mx-auto border border-[#e4e0d8]" />
                         </div>
                       )}
-                      <AnalysisCard analysis={item.analysis} subjectColor={color} />
+                      <AnalysisCard analysis={item.analysis} subjectColor={color} enableMath={enableMath} />
                     </div>
                   )}
                 </div>

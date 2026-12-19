@@ -1,6 +1,7 @@
 import { GoogleGenerativeAI } from "@google/generative-ai";
 import { ask } from "./claude";
 import type { HSAnalysisResult } from "./claude";
+import { parseModelJson } from "@/lib/math-text";
 
 const MODEL = "gemini-2.5-flash";
 
@@ -260,7 +261,10 @@ export async function analyzeSchoolWrongAnswer(
 - principles 列出2-4条完整可用的规则表述
 - conclusions 列出2-4条具体可用的结论
 - 语言适合${levelLabel}生水平，简洁明了
-- 如果图片中看不清题目，基于可辨识的内容尽力分析`;
+- 如果图片中看不清题目，基于可辨识的内容尽力分析
+- 数学、物理、化学公式必须写成 LaTeX：行内用 $...$，独立公式用 $$...$$。例如 $S = \\frac{1}{2}ah$
+- JSON 字符串里的反斜杠必须写成 \\\\ ，不要输出未转义的 \\frac、\\sqrt、\\times
+- 答案解析按步骤写：先用一句中文说明这一步在算什么，再给出公式，最后写出结果`;
 
   const result = await model.generateContent([
     { inlineData: { mimeType, data: imageBase64 } },
@@ -269,9 +273,7 @@ export async function analyzeSchoolWrongAnswer(
 
   const text = result.response.text();
   try {
-    const jsonMatch = text.match(/\{[\s\S]*\}/);
-    if (!jsonMatch) throw new Error("no JSON in response");
-    return JSON.parse(jsonMatch[0]) as HSAnalysisResult;
+    return parseModelJson<HSAnalysisResult>(text);
   } catch (err) {
     console.error("analyzeSchoolWrongAnswer parse error:", err, text.slice(0, 200));
     throw err;

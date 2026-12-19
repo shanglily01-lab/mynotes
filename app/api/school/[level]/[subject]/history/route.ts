@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from "next/server";
 import { prisma } from "@/lib/db";
 import type { HSAnalysisResult } from "@/lib/claude";
+import { repairLatexDeep } from "@/lib/math-text";
 
 type Ctx = { params: Promise<{ level: string; subject: string }> };
 
@@ -16,7 +17,7 @@ export async function GET(_req: NextRequest, { params }: Ctx) {
   const items = records.map((r) => {
     let analysis: HSAnalysisResult | null = null;
     try {
-      if (r.analysisJson) analysis = JSON.parse(r.analysisJson) as HSAnalysisResult;
+      if (r.analysisJson) analysis = repairLatexDeep(JSON.parse(r.analysisJson) as HSAnalysisResult);
     } catch {
       // ignore
     }
