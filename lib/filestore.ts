@@ -1,11 +1,10 @@
 import fs from "fs/promises";
 import path from "path";
 
-// IMPORTANT for Next.js 16 NFT (File Tracing):
-// All path.join calls below put `process.cwd(), "data"` as literal segments
-// in a SINGLE call. This anchors the trace to data/, so NFT does not
-// conservatively assume the path could match anywhere in the project root
-// (which would otherwise pull 10000+ files into the standalone bundle).
+// Next.js file tracing only treats string literals in this file as a fixed
+// folder. A `category` variable makes the pattern `/data/<dynamic>/...` and
+// the build walks far more files than the runtime path actually uses.
+// Keep every directory name as a literal in path.join.
 
 type StoreDir =
   | "articles"
@@ -22,10 +21,64 @@ type StoreDir =
   | "zhongkao";
 
 function dirFor(category: StoreDir): string {
-  return path.join(process.cwd(), "data", category);
+  switch (category) {
+    case "articles":
+      return path.join(process.cwd(), "data", "articles");
+    case "plans":
+      return path.join(process.cwd(), "data", "plans");
+    case "exams":
+      return path.join(process.cwd(), "data", "exams");
+    case "progress":
+      return path.join(process.cwd(), "data", "progress");
+    case "materials":
+      return path.join(process.cwd(), "data", "materials");
+    case "cases":
+      return path.join(process.cwd(), "data", "cases");
+    case "hs-materials":
+      return path.join(process.cwd(), "data", "hs-materials");
+    case "school-materials":
+      return path.join(process.cwd(), "data", "school-materials");
+    case "hero-stories":
+      return path.join(process.cwd(), "data", "hero-stories");
+    case "hero-portraits":
+      return path.join(process.cwd(), "data", "hero-portraits");
+    case "gaokao":
+      return path.join(process.cwd(), "data", "gaokao");
+    case "zhongkao":
+      return path.join(process.cwd(), "data", "zhongkao");
+  }
 }
 
-export const HS_WRONG_ANSWERS_DIR     = path.join(process.cwd(), "data", "hs-wrong-answers");
+function fileFor(category: StoreDir, fileName: string): string {
+  switch (category) {
+    case "articles":
+      return path.join(process.cwd(), "data", "articles", fileName);
+    case "plans":
+      return path.join(process.cwd(), "data", "plans", fileName);
+    case "exams":
+      return path.join(process.cwd(), "data", "exams", fileName);
+    case "progress":
+      return path.join(process.cwd(), "data", "progress", fileName);
+    case "materials":
+      return path.join(process.cwd(), "data", "materials", fileName);
+    case "cases":
+      return path.join(process.cwd(), "data", "cases", fileName);
+    case "hs-materials":
+      return path.join(process.cwd(), "data", "hs-materials", fileName);
+    case "school-materials":
+      return path.join(process.cwd(), "data", "school-materials", fileName);
+    case "hero-stories":
+      return path.join(process.cwd(), "data", "hero-stories", fileName);
+    case "hero-portraits":
+      return path.join(process.cwd(), "data", "hero-portraits", fileName);
+    case "gaokao":
+      return path.join(process.cwd(), "data", "gaokao", fileName);
+    case "zhongkao":
+      return path.join(process.cwd(), "data", "zhongkao", fileName);
+  }
+}
+
+export const HS_WRONG_ANSWERS_DIR = path.join(process.cwd(), "data", "hs-wrong-answers");
 export const SCHOOL_WRONG_ANSWERS_DIR = path.join(process.cwd(), "data", "school-wrong-answers");
 
 async function ensureDir(dir: string) {
@@ -39,7 +92,7 @@ export async function writeText(
 ): Promise<string> {
   const dir = dirFor(category);
   await ensureDir(dir);
-  const filePath = path.join(process.cwd(), "data", category, `${id}.txt`);
+  const filePath = fileFor(category, `${id}.txt`);
   await fs.writeFile(filePath, content, "utf-8");
   return filePath;
 }
@@ -59,7 +112,7 @@ export async function writeMarkdown(
 ): Promise<string> {
   const dir = dirFor(category);
   await ensureDir(dir);
-  const filePath = path.join(process.cwd(), "data", category, `${id}.md`);
+  const filePath = fileFor(category, `${id}.md`);
   await fs.writeFile(filePath, content, "utf-8");
   return filePath;
 }
@@ -88,7 +141,7 @@ export async function writeBinary(
 ): Promise<string> {
   const dir = dirFor(category);
   await ensureDir(dir);
-  const filePath = path.join(process.cwd(), "data", category, `${id}.${ext}`);
+  const filePath = fileFor(category, `${id}.${ext}`);
   await fs.writeFile(filePath, data);
   return filePath;
 }

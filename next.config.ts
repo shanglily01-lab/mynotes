@@ -5,7 +5,7 @@ const nextConfig: NextConfig = {
   // images, etc.) — never bundled at build time. Excluding it from File Tracing
   // keeps the standalone output lean.
   outputFileTracingExcludes: {
-    "*": ["data/**"],
+    "/*": ["data/**", "data/**/*"],
   },
 };
 
