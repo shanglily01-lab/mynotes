@@ -23,7 +23,7 @@ export async function POST(req: NextRequest) {
   const { messages } = (await req.json()) as { messages: Message[] };
 
   const model = genAI.getGenerativeModel({
-    model: "gemini-2.5-flash",
+    model: "gemini-3.5-flash",
     systemInstruction:
       "你是一个全能学习助手，帮助用户学习心理学、生物学、物理学、社会学、人工智能等学科。" +
       "回答要精炼、有深度，适当举例，使用中文回答。支持 Markdown 格式输出。",

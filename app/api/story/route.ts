@@ -104,7 +104,7 @@ export async function POST(req: NextRequest) {
   try {
     // eslint-disable-next-line @typescript-eslint/no-explicit-any
     const generationConfig: any = { maxOutputTokens: 8192, thinkingConfig: { thinkingBudget: 0 } };
-    const model = genAI.getGenerativeModel({ model: "gemini-2.5-flash", generationConfig });
+    const model = genAI.getGenerativeModel({ model: "gemini-3.5-flash", generationConfig });
     const result = await model.generateContent(prompt);
     const story = result.response.text();
 

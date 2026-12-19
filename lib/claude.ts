@@ -1,7 +1,7 @@
 import { GoogleGenerativeAI } from "@google/generative-ai";
 import { parseModelJson } from "@/lib/math-text";
 
-const MODEL = "gemini-2.5-flash";
+const MODEL = "gemini-3.5-flash";
 
 function getGenAI(): GoogleGenerativeAI {
   const key = process.env["google-key"];

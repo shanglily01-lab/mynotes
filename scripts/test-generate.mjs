@@ -54,7 +54,7 @@ try {
 
   // 4. 调用AI
   const genAI = new GoogleGenerativeAI(process.env["google-key"] ?? "");
-  const model = genAI.getGenerativeModel({ model: "gemini-2.5-flash", generationConfig: { maxOutputTokens: 8192 } });
+  const model = genAI.getGenerativeModel({ model: "gemini-3.5-flash", generationConfig: { maxOutputTokens: 8192 } });
 
   const promptBody = Object.entries(articlesPerSubject)
     .map(([id, arts]) => `学科：${arts[0]?.subjectName}（id: ${id}）\n${arts.slice(0,3).map((a,i) => `${i+1}. ${a.title}\n摘要：${a.summary}`).join("\n\n")}`)

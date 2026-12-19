@@ -37,7 +37,7 @@ for (const subjectId of SUBJECTS) {
 }
 
 const genAI = new GoogleGenerativeAI(process.env["google-key"] ?? "");
-const model = genAI.getGenerativeModel({ model: "gemini-2.5-flash", generationConfig: { maxOutputTokens: 8192 } });
+const model = genAI.getGenerativeModel({ model: "gemini-3.5-flash", generationConfig: { maxOutputTokens: 8192 } });
 
 const promptBody = Object.entries(articlesPerSubject)
   .map(([subjectId, articles]) => {

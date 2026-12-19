@@ -44,7 +44,7 @@ async function toEnglish(title: string, author: string): Promise<{ title: string
 
   try {
     const genAI = new GoogleGenerativeAI(process.env["google-key"] ?? "");
-    const model = genAI.getGenerativeModel({ model: "gemini-2.5-flash" });
+    const model = genAI.getGenerativeModel({ model: "gemini-3.5-flash" });
     const prompt = `Translate this book title and author name to English. Reply with JSON only: {"title":"...","author":"..."}
 Title: ${title}
 Author: ${author}`;
